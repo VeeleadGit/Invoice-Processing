@@ -43,10 +43,11 @@ A record is sent only when it is approved. There are two ways.
 | Way | How | Approver's role and limit checked? |
 |---|---|---|
 | Approve action | `POST /api/invoices/{id}/actions` or `/api/orders/{id}/actions` | Yes |
-| Edit the list | Set `ApprovalStatus` = `Approved` while `ProcessingStatus` is `Approval` or `ERP Posting` | **No** |
+| Edit the list | Set `ApprovalStatus` = `Approved` while `ProcessingStatus` is `Approval` or `ERP Posting` | Yes: the person who made the change |
 
 An invoice with `ProcessingStatus` = `ERP Posting` and `ApprovalStatus` = `Not Required` is also sent.
-The list is checked every minute. **Anyone who can edit the list can approve this way**, so limit edit rights.
+The list is checked every minute. If the person is not an approver in `UserRoles` for the amount, the record goes back to
+`Approval` and the log says why. Limit who can edit `UserRoles`.
 
 ## 5. Rules applied in Business Central
 
@@ -95,8 +96,8 @@ Function App settings:
 
 The backend signs in with the Function App's **managed identity**. No password or client secret is stored.
 
-1. Give the identity the application permission **API.ReadWrite.All** of *Dynamics 365 Business Central*
-   in Microsoft Entra.
+1. The **Azure setup** page gives the identity the permission **API.ReadWrite.All** of *Dynamics 365 Business Central*
+   and shows its Client ID. Nothing to do here.
 2. In Business Central, search for **Microsoft Entra Applications** and choose **New**.
 3. Enter the identity's **Application (client) ID** and a description.
 4. Under user permission sets add **D365 BUS FULL ACCESS**.

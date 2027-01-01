@@ -1,0 +1,32 @@
+# Publishing a version: set the tag in infra/release.json and installer/installer.config.json, then push the tag.
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tag must match the template
+        run: |
+          grep -q "\"tag\": \"$GITHUB_REF_NAME\"" infra/release.json
+          grep -q "\"templateVersion\": \"$GITHUB_REF_NAME\"" installer/installer.config.json
+      - run: npm ci
+      - run: npm test
+      - name: Build the code package
+        run: |
+          npm prune --omit=dev
+          zip -qr app.zip host.json package.json dist node_modules -x 'dist/test/*'
+      - name: The package must load on its own
+        run: |
+          mkdir /tmp/package && unzip -q app.zip -d /tmp/package
+          cd /tmp/package && node -e "require('./dist/src/index.js')"
+      - run: gh release create "$GITHUB_REF_NAME" app.zip --title "$GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

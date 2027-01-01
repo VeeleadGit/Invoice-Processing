@@ -1,0 +1,14 @@
+import "./functions/health";
+import "./functions/setupCheck";
+import "./functions/settings";
+import "./functions/graphNotifications";
+import "./functions/graphLifecycle";
+import "./functions/mailSubscriptionKeeper";
+import "./functions/mailIntake";
+import "./functions/invoicePipeline";
+import "./functions/invoiceUpload";
+import "./functions/invoiceActions";
+import "./functions/postErp";
+import "./functions/approvalSlaTimer";
+import "./functions/orderActions";
+import "./functions/approvedPickup";

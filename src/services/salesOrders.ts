@@ -3,7 +3,10 @@ import { text } from "../shared/values";
 import { ReadLine } from "./erp";
 import { OrderData, ORDER_CURRENCIES } from "./orders";
 
-/* The SharePoint SalesOrders list: our own sales order for an approved customer order. */
+/*
+ * Our own sales order for an approved customer order: a row in SalesOrders, and the same order in Invoices
+ * (RecordType "Sales order"), where the screens also list it.
+ */
 
 const LIST = "SalesOrders";
 const NOTE = "Business Central sales order";
@@ -29,18 +32,71 @@ export function salesOrderColumns(order: OrderData, lines: ReadLine[]) {
   };
 }
 
+export const salesOrderId = (salesOrderRowId: string): string => `SLS-${salesOrderRowId.padStart(6, "0")}`;
+
+/** The Invoices row that shows a sales order, from the columns of its SalesOrders row. */
+export function salesOrderInInvoices(salesOrderRowId: string, fields: Record<string, unknown>) {
+  const id = salesOrderId(salesOrderRowId);
+  return {
+    Title: id,
+    RecordType: "Sales order",
+    SalesOrderID: id,
+    SalesOrderNumber: fields.SalesOrderNumber,
+    CustomerName: fields.CustomerName,
+    CustomerPONumber: fields.CustomerPONumber,
+    SalesOrderDate: fields.OrderDate,
+    DeliveryDate: fields.DeliveryDate ?? null,
+    SalesOrderStatus: fields.SalesOrderStatus,
+    SalesOrderItems: fields.OrderItems,
+    TotalAmount: fields.TotalAmount,
+    Currency: fields.Currency,
+    ProcessingStatus: "ERP Posting",
+  };
+}
+
+/** The row for this sales order in Invoices. The screens may have added it already; it is then left as it is. */
+async function invoicesRow(salesOrderRowId: string, fields: Record<string, unknown>): Promise<string> {
+  const found = (await getItems("Invoices", equals("SalesOrderID", salesOrderId(salesOrderRowId))))[0];
+  return (found ?? (await createItem("Invoices", salesOrderInInvoices(salesOrderRowId, fields)))).id;
+}
+
+export interface SalesOrderRow {
+  id: string;
+  invoiceRowId: string;
+  status: string;
+  notes: string;
+}
+
 /** The sales order for this customer order, saved as Open when there is none yet. Another one is never changed here. */
-export async function ensureSalesOrder(order: OrderData, lines: ReadLine[]): Promise<{ id: string; status: string; notes: string }> {
+export async function ensureSalesOrder(order: OrderData, lines: ReadLine[]): Promise<SalesOrderRow> {
   const fields = salesOrderColumns(order, lines);
   const found = (await getItems(LIST, equals("SalesOrderNumber", fields.SalesOrderNumber))).find(
     (row) => text(row.fields.CustomerName).toLowerCase() === order.CustomerName.toLowerCase()
   );
   const row = found ?? (await createItem(LIST, fields));
-  return { id: row.id, status: found ? text(found.fields.SalesOrderStatus) : "Open", notes: found ? text(found.fields.Notes) : fields.Notes };
+  const saved: Record<string, unknown> = found ? found.fields : fields;
+  return {
+    id: row.id,
+    invoiceRowId: await invoicesRow(row.id, saved),
+    status: text(saved.SalesOrderStatus),
+    notes: text(saved.Notes),
+  };
 }
 
-/** Marks an open sales order Confirmed and notes its Business Central number. */
-export async function confirmSalesOrder(row: { id: string; status: string; notes: string }, number: string): Promise<void> {
-  if (row.status !== "Open" || row.notes.includes(NOTE)) return;
-  await updateItem(LIST, row.id, { SalesOrderStatus: "Confirmed", Notes: `${row.notes}\n${NOTE} ${number}`.trim() });
+/** Records the Business Central number on both rows and marks an open sales order Confirmed. */
+export async function confirmSalesOrder(row: SalesOrderRow, number: string): Promise<void> {
+  const now = new Date().toISOString();
+  const status = row.status === "Open" ? { SalesOrderStatus: "Confirmed" } : {};
+  await updateItem(LIST, row.id, {
+    ...status,
+    ERPDocumentNumber: number,
+    ERPPostingDate: now,
+    Notes: row.notes.includes(NOTE) ? row.notes : `${row.notes}\n${NOTE} ${number}`.trim(),
+  });
+  await updateItem("Invoices", row.invoiceRowId, {
+    ...status,
+    ProcessingStatus: "Completed",
+    ERPVoucherNumber: number,
+    ERPPostingDate: now,
+  });
 }

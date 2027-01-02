@@ -13,6 +13,9 @@ export const REQUIRED_LISTS: Record<string, string[]> = {
     "EmailMessageID", "ApprovalStatus", "ERPVoucherNumber", "ERPPostingDate", "ERPPostingError", "DuplicateOfID",
     "FileHash", "TouchlessFlag", "ReceivedDate", "POLookupID", "DueDate", "CostCentre", "GLAccount", "Owner",
     "AssignedTo", "ApprovedBy", "ApprovalDate", "ApprovalComments", "CycleTimeHours", "Discount", "IntakeKey", "InvoiceNumberKey",
+    // A sales order is also listed here.
+    "RecordType", "SalesOrderNumber", "CustomerName", "CustomerPONumber", "SalesOrderDate", "DeliveryDate",
+    "SalesOrderStatus", "SalesOrderItems", "SalesOrderID",
   ],
   PurchaseOrders: ["SupplierName", "OrderDate", "Notes", "POAmount", "POCurrency", "POStatus", "CostCentre", "GLAccount", "ApprovingManager"],
   CustomerOrders: [
@@ -21,7 +24,7 @@ export const REQUIRED_LISTS: Record<string, string[]> = {
   ],
   SalesOrders: [
     "SalesOrderNumber", "CustomerName", "CustomerPONumber", "OrderDate", "DeliveryDate", "TotalAmount", "Currency",
-    "SalesOrderStatus", "OrderItems", "Notes",
+    "SalesOrderStatus", "OrderItems", "Notes", "ERPDocumentNumber", "ERPPostingDate",
   ],
   OrderDocuments: ["OrderRecordID", "SourceEmail", "ReceivedTimestamp", "FileType", "FileSizeKB", "AIExtractionStatus"],
   ProcessingLogs: ["DocumentID", "DocumentType", "EventType", "ActorType", "ActorName", "EventDescription", "EventTimestamp", "PreviousStage", "NewStage", "ExceptionCode"],
@@ -41,6 +44,7 @@ export const REQUIRED_CHOICES: Record<string, string[]> = {
   "Invoices.Currency": ["INR", "USD", "EUR", "GBP"],
   "Invoices.Priority": ["High", "Medium", "Low"],
   "Invoices.SourceChannel": ["Email", "Manual Upload"],
+  "Invoices.RecordType": ["Sales order"],
   "Invoices.ApprovalStatus": ["Pending", "Approved", "Rejected", "Returned", "Not Required"],
   "ProcessingLogs.DocumentType": ["Invoice", "Order"],
   "CustomerOrders.ProcessingStatus": ["Email Intake", "AI Extraction", "Approval", "ERP Posting", "Completed", "Failed"],
@@ -64,7 +68,8 @@ export const REQUIRED_CHOICES: Record<string, string[]> = {
 
 /** The app searches by these columns, which SharePoint only allows when they are indexed. */
 export const REQUIRED_INDEXES = [
-  "Invoices.ProcessingStatus", "Invoices.IntakeKey", "Invoices.InvoiceNumberKey", "CustomerOrders.ProcessingStatus",
+  "Invoices.ProcessingStatus", "Invoices.IntakeKey", "Invoices.InvoiceNumberKey", "Invoices.SalesOrderID",
+  "CustomerOrders.ProcessingStatus",
   "SalesOrders.SalesOrderNumber", "ProcessingLogs.DocumentID", "ApprovalWorkflow.DocumentID", "ApprovalWorkflow.ApprovalStatus",
 ];
 /** Also set to "enforce unique values", so that one file is never taken in twice. */

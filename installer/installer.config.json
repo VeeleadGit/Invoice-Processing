@@ -1,8 +1,8 @@
 {
   "product": "Invoice Processing",
   "clientId": "6a7a0baf-5f18-48dc-bb43-dce9b83d36fa",
-  "templateUrl": "https://raw.githubusercontent.com/VeeleadGit/Invoice-Processing/v1.0.0/infra/azuredeploy.json",
-  "templateVersion": "v1.0.0",
+  "templateUrl": "https://raw.githubusercontent.com/VeeleadGit/Invoice-Processing/v1.0.1/infra/azuredeploy.json",
+  "templateVersion": "v1.0.1",
   "deploymentPrefix": "invproc-",
   "graphScopes": [
     "https://graph.microsoft.com/User.Read",
@@ -82,7 +82,16 @@
       "CycleTimeHours",
       "Discount",
       "IntakeKey",
-      "InvoiceNumberKey"
+      "InvoiceNumberKey",
+      "RecordType",
+      "SalesOrderNumber",
+      "CustomerName",
+      "CustomerPONumber",
+      "SalesOrderDate",
+      "DeliveryDate",
+      "SalesOrderStatus",
+      "SalesOrderItems",
+      "SalesOrderID"
     ],
     "PurchaseOrders": [
       "SupplierName",
@@ -118,7 +127,9 @@
       "Currency",
       "SalesOrderStatus",
       "OrderItems",
-      "Notes"
+      "Notes",
+      "ERPDocumentNumber",
+      "ERPPostingDate"
     ],
     "OrderDocuments": [
       "OrderRecordID",
@@ -201,6 +212,9 @@
     "Invoices.SourceChannel": [
       "Email",
       "Manual Upload"
+    ],
+    "Invoices.RecordType": [
+      "Sales order"
     ],
     "Invoices.ApprovalStatus": [
       "Pending",
@@ -287,11 +301,12 @@
       "Failed"
     ]
   },
-  "packageUrl": "https://github.com/VeeleadGit/Invoice-Processing/releases/download/v1.0.0/app.zip",
+  "packageUrl": "https://github.com/VeeleadGit/Invoice-Processing/releases/download/v1.0.1/app.zip",
   "indexes": [
     "Invoices.ProcessingStatus",
     "Invoices.IntakeKey",
     "Invoices.InvoiceNumberKey",
+    "Invoices.SalesOrderID",
     "CustomerOrders.ProcessingStatus",
     "SalesOrders.SalesOrderNumber",
     "ProcessingLogs.DocumentID",

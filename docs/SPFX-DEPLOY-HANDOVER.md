@@ -12,7 +12,7 @@ List `Invoice Processing Settings`. The installer writes one row. Give read acce
 | Title | Single line | `Invoice Processing` |
 | ApiBaseUrl | Single line | Function address, ending in `/api` |
 | FunctionKey | Single line | API key |
-| TemplateVersion | Single line | For example `v1.0.0` |
+| TemplateVersion | Single line | For example `v1.0.1` |
 
 ## 2. Azure setup button
 
@@ -40,7 +40,8 @@ Send the key in the `x-functions-key` header. `GET {ApiBaseUrl}/setup/check` lis
   The person making the change must be an approver in `UserRoles` for that amount.
 - **Do not create rows for uploaded files yourselves.** A file saved that way is never read, and sending it again is
   rejected as a duplicate.
-- **Do not create `SalesOrders` rows.** The backend adds them when a customer order is approved.
+- **Do not create sales order rows.** When a customer order is approved, the backend adds the `SalesOrders` row and the
+  matching `Invoices` row (`RecordType` = `Sales order`, `SalesOrderID` = `SLS-` and the SalesOrders item ID, six digits).
 
 ## 4. Lists and columns
 
@@ -50,10 +51,10 @@ per customer. `SystemConfiguration` keys the administrator sets: `DEFAULT_GL_ACC
 
 | List or library | Columns |
 |---|---|
-| Invoices | InvoiceNumber, SupplierName, SupplierTaxID, InvoiceDate, PONumber, Currency, Subtotal, TaxAmount, TotalAmount, ProcessingStatus, ExceptionType, Priority, AIConfidenceScore, SourceChannel, EmailMessageID, ApprovalStatus, ERPVoucherNumber, ERPPostingDate, ERPPostingError, DuplicateOfID, FileHash, TouchlessFlag, ReceivedDate, POLookupID, DueDate, CostCentre, GLAccount, Owner, AssignedTo, ApprovedBy, ApprovalDate, ApprovalComments, CycleTimeHours, Discount, IntakeKey, InvoiceNumberKey |
+| Invoices | InvoiceNumber, SupplierName, SupplierTaxID, InvoiceDate, PONumber, Currency, Subtotal, TaxAmount, TotalAmount, ProcessingStatus, ExceptionType, Priority, AIConfidenceScore, SourceChannel, EmailMessageID, ApprovalStatus, ERPVoucherNumber, ERPPostingDate, ERPPostingError, DuplicateOfID, FileHash, TouchlessFlag, ReceivedDate, POLookupID, DueDate, CostCentre, GLAccount, Owner, AssignedTo, ApprovedBy, ApprovalDate, ApprovalComments, CycleTimeHours, Discount, IntakeKey, InvoiceNumberKey, RecordType, SalesOrderNumber, CustomerName, CustomerPONumber, SalesOrderDate, DeliveryDate, SalesOrderStatus, SalesOrderItems (multiple lines), SalesOrderID |
 | PurchaseOrders | SupplierName, OrderDate, Notes, POAmount, POCurrency, POStatus, CostCentre, GLAccount, ApprovingManager |
 | CustomerOrders | CustomerPONumber, CustomerName, CustomerID, OrderDate, DeliveryDate, OrderAmount, Currency, QuotationNumber, ProcessingStatus, ApprovalStatus, ERPSalesOrderNumber |
-| SalesOrders | SalesOrderNumber, CustomerName, CustomerPONumber, OrderDate, DeliveryDate, TotalAmount, Currency, SalesOrderStatus, OrderItems, Notes |
+| SalesOrders | SalesOrderNumber, CustomerName, CustomerPONumber, OrderDate, DeliveryDate, TotalAmount, Currency, SalesOrderStatus, OrderItems, Notes, ERPDocumentNumber, ERPPostingDate |
 | ProcessingLogs | DocumentID, DocumentType, EventType, ActorType, ActorName, EventDescription, EventTimestamp, PreviousStage, NewStage, ExceptionCode |
 | ApprovalWorkflow | DocumentID, DocumentType, ApproverLevel, Approver, ApprovalStatus, RequestedDate, SLAHours, ResponseDate, ApproverComments, EscalatedTo |
 | SystemConfiguration | ConfigValue, ValueType, EffectiveFrom (screens also use ConfigCategory, Description, DefaultValue) |
@@ -67,7 +68,7 @@ the list, and uploads fail.
 
 | List | Index these columns |
 |---|---|
-| Invoices | ProcessingStatus, IntakeKey (also **Enforce unique values**), InvoiceNumberKey |
+| Invoices | ProcessingStatus, IntakeKey (also **Enforce unique values**), InvoiceNumberKey, SalesOrderID |
 | CustomerOrders | ProcessingStatus |
 | SalesOrders | SalesOrderNumber |
 | ProcessingLogs | DocumentID |
@@ -83,6 +84,7 @@ Values that must exist in the choice columns:
 | Invoices.Currency | INR, USD, EUR, GBP |
 | Invoices.Priority | High, Medium, Low |
 | Invoices.SourceChannel | Email, Manual Upload |
+| Invoices.RecordType | Supplier invoice, Sales order |
 | Invoices.ApprovalStatus | Pending, Approved, Rejected, Returned, Not Required |
 | CustomerOrders.ProcessingStatus | Email Intake, AI Extraction, Approval, ERP Posting, Completed, Failed |
 | CustomerOrders.ApprovalStatus | Pending, Approved, Rejected, Returned |
